@@ -26,7 +26,9 @@ ConsensusSequence, Disambiguate, IdConsensus, TileSeqs,
 # chimeras:
 FindChimeras, CreateChimeras,
 # microarrays:
-DesignArray, Array2Matrix, NNLS, CalculateEfficiencyArray,
+DesignArray, Array2Matrix, NNLS, CalculateEfficiencyArray, NNMF,
+# population genetics:
+InferClades, InferDemography, InferRecombination, InferSelection,
 # primers:
 AmplifyDNA, CalculateEfficiencyPCR, DesignPrimers, DesignSignatures, DigestDNA, MeltDNA,
 # probes:
@@ -36,7 +38,7 @@ BrowseSeqs, BrowseDB,
 # sequence manipulation:
 CorrectFrameshifts, OrientNucleotides, RemoveGaps, TrimDNA,
 # sequence analysis
-DetectRepeats, InferDemography, InferRecombination, InferSelection, PredictDBN, PredictHEC,
+DetectRepeats, PredictDBN, PredictHEC,
 # sequence alignment:
 AdjustAlignment, AlignDB, AlignPairs, AlignProfiles, AlignSeqs, AlignTranslation, MaskAlignment, ScoreAlignment, StaggerAlignment,
 # synteny:

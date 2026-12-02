@@ -55,14 +55,16 @@ Rieux A. and Balloux F. (2016) Inferences from tip-calibrated phylogenies: a rev
 Erik Wright \email{Erik.Wright@bcm.edu}
 }
 \note{
-The root of dated trees is always older (lower in value) than the leaves.  This time axis is flipped from that of conventional dendrograms, and can be offset from zero depending on the values of \code{time}.  Therefore, it is necessary to specify axis limits whenever plotting dated dendrograms.
+The root of dated trees is always older (lower in value) than the leaves.  This time axis is flipped from that of conventional dendrograms, and can be offset from zero depending on the values of \code{time}.  Therefore, it is necessary to specify axis limits whenever plotting the output dendrogram.
 }
 \seealso{
 \code{\link{Zipline}}, \code{\link{Treeline}}, \code{\link{ReadDendrogram}}, \code{\link{WriteDendrogram}}
+
+Run \code{vignette("PopulationGenetics", package = "DECIPHER")} to see a related vignette.
 }
 \examples{
 # read a Newick formatted tree of SARS-CoV-2 relationships
-fpath <- system.file("extdata", "SARS-CoV-2.newick", package="DECIPHER")
+fpath <- system.file("extdata", "SARS-CoV-2.newick.gz", package="DECIPHER")
 tree <- ReadDendrogram(fpath)
 plot(tree)
 
@@ -92,7 +94,7 @@ timetree <- DateTree(tree, times)
 # need to adjust y-axis limits for plotting
 lim <- range(attr(timetree, "height"),
 	rapply(timetree, attr, which="height"))
-plot(timetree, ylim=rev(lim))
+plot(timetree, ylim=rev(lim), leaflab="none")
 
 # display sampling time as leaf label
 relabeled <- dendrapply(timetree,
@@ -103,8 +105,8 @@ relabeled <- dendrapply(timetree,
 	})
 plot(relabeled, ylim=rev(lim))
 
-# root height represents origin time of SARS-CoV-2
-root <- attr(timetree, "height") # mid-November 2019
+# root height represents latest origin time of SARS-CoV-2
+root <- attr(timetree, "height") # December 2019
 
 # measure variability induced by uncertainty in sampling time
 est <- numeric(100) # replicate measurements

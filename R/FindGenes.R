@@ -741,7 +741,7 @@ FindGenes <- function(myDNAStringSet,
 	dG_Fold <- matrix(NA_real_,
 		nrow=nrow(ORFs),
 		ncol=length(start_offset) + length(stop_offset))
-	if (verbose) {
+	if (verbose && interactive()) {
 		count <- 2L
 		symbols <- c("_", "\\", "|", "/")
 		cat("\r1          1")
@@ -800,7 +800,7 @@ FindGenes <- function(myDNAStringSet,
 			deltaGrulesRNA,
 			processors=processors)
 		
-		if (verbose) {
+		if (verbose && interactive()) {
 			count <- count + 1L
 			if (count > length(symbols))
 				count <- 1L

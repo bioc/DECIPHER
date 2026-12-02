@@ -300,8 +300,7 @@ mat # a derived cost matrix
 
 Now we can compare the two trees to see whether specifying a non-uniform cost matrix made a difference.  We will highlight different partitions between the trees with dashed edges.  Ideally the two tree topologies would be identical, implying the tree is robust to the specification of the cost matrix.  The fact that this isn't the case suggests the cost matrix has a substantial influence over the tree, as might be expected.  Note the scale of the two trees is different, because branch lengths are in units of average cost (per site) according to each \Rfunarg{costMatrix}.
 
-\begin{centerfig}
-<<expr11,eval=TRUE,echo=TRUE,fig=TRUE,height=4,width=6>>=
+<<expr11,eval=TRUE,echo=TRUE,fig=FALSE,include=FALSE,height=6,width=6>>=
 set.seed(123) # set the random number seed
 
 tree_NonUniformCosts <- Treeline(seqs,
@@ -329,6 +328,16 @@ dashEdges <- function(x, splits) {
 	x
 }
 
+layout(matrix(1:2, nrow=1))
+plot(dendrapply(tree_UniformCosts, dashEdges, splits_NonUniformCosts),
+	main="MP uniform costs")
+plot(dendrapply(tree_NonUniformCosts, dashEdges, splits_UniformCosts),
+	main="MP non-uniform costs")
+@
+
+
+\begin{centerfig}
+<<expr11-plot,eval=TRUE,echo=FALSE,fig=TRUE,include=TRUE,height=6,width=6,results=hide>>=
 layout(matrix(1:2, nrow=1))
 plot(dendrapply(tree_UniformCosts, dashEdges, splits_NonUniformCosts),
 	main="MP uniform costs")
@@ -432,8 +441,7 @@ close(pBar)
 
 Now we can label edges by the percentage of times each partition appeared among the replicates.
 
-\begin{centerfig}
-<<expr14,eval=TRUE,echo=TRUE,fig=TRUE,height=6,width=6>>=
+<<expr14,eval=TRUE,echo=TRUE,fig=FALSE,include=FALSE,height=6,width=6>>=
 counts <- round(100/reps*counts) # convert to percentage
 labelEdges <- function(x) {
 	if (!is.leaf(x)) {
@@ -455,6 +463,11 @@ attr(tree2, "edgetext") <- NULL # remove text from root branch
 if (!is.leaf(tree2[[2L]])) # remove duplicated text at first split
 	attr(tree2[[1L]], "edgetext") <- NULL # leave text on second branch
 
+plot(tree2, edgePar=list(t.cex=0.5), nodePar=list(lab.cex=0.7, pch=NA))
+@
+
+\begin{centerfig}
+<<expr14-plot,eval=TRUE,echo=FALSE,fig=TRUE,include=TRUE,height=6,width=6,results=hide>>=
 plot(tree2, edgePar=list(t.cex=0.5), nodePar=list(lab.cex=0.7, pch=NA))
 @
 \caption{\label{f6} Tree with bootstrap support probabilities at each internal node.}
@@ -686,8 +699,7 @@ If we consider a multispecies coalescent process wherein the only source of gene
 
 We can display the concordance vectors using pie charts at the base of each internal branch (Fig. \ref{f11}).  We will ignore the count of paraphyletic topologies, because these are comparatively uninformative.  Plotting concordance vectors provides insights into the signal strength underlying each branch, and these insights are complementary to the statistical significance provided by multi-locus bootstrap support values.  Also, it's straightforward to test for violations of minor symmetry using \Rfunction{pbinom}.  We will draw an orange circle around pie charts with p-values less than $\alpha = 0.01$, implying introgression events along the preceding branch.
 
-\begin{centerfig}
-<<expr26,eval=TRUE,echo=TRUE,fig=TRUE,height=6,width=6>>=
+<<expr26,eval=TRUE,echo=TRUE,fig=FALSE,include=FALSE,height=6,width=6>>=
 drawPie <- function(x, y, p, r=1, alpha=0.01) {
 	if (length(p) >= 3 && sum(p[1:3]) > 0) {
 		dim <- par("usr")
@@ -732,6 +744,30 @@ legend("topleft",
 	inset=c(0, -0.05),
 	xpd=NA)
 @
+
+\begin{centerfig}
+<<expr26-plot,eval=TRUE,echo=FALSE,fig=TRUE,include=TRUE,height=6,width=6,results=hide>>=
+plot(dendrapply(species_tree,
+	function(x) {
+		attr(x, "edgetext") <- NULL
+		x
+	}))
+dendrapply(species_tree,
+	function(x) {
+		drawPie(min(labs[labels(x)]) + attr(x, "midpoint"),
+			attr(x, "height"),
+			attr(x, "vector"))
+		x
+	})
+legend("topleft",
+	c("CF", "DF1", "DF2"),
+	fill=1:3,
+	border=NA,
+	ncol=3,
+	bty="n",
+	inset=c(0, -0.05),
+	xpd=NA)
+@
 \caption{\label{f11} Summary tree with concordance vectors for splits displayed as pie charts at the base of each internal branch.}
 \end{centerfig}
 
@@ -739,8 +775,7 @@ legend("topleft",
 
 With any luck we can further investigate the concordance vectors by extracting them from each internal branch of the summary tree and plotting observed quantities against each other (Fig. \ref{f12}).  In doing so, it's apparent that the two minor frequencies ($DF1$ and $DF2$) are correlated.  The concordant frequency ($CF$) is related to the branch length, although this trend is most apparent for splits because quartets have lower counts.  For most internal branches, the number of total decisive trees is much higher than concordant plus discordant topologies, implying many gene trees disagreed with species tree (i.e., were paraphyletic).
 
-\begin{centerfig}
-<<expr27,eval=TRUE,echo=TRUE,fig=TRUE,height=6,width=6>>=
+<<expr27,eval=TRUE,echo=TRUE,fig=FALSE,include=FALSE,height=6,width=6>>=
 vectors <- matrix(NA_integer_,
 	nrow=attr(species_tree, "members") - 3, # internal branches
 	ncol=8)
@@ -759,6 +794,23 @@ recordValues(species_tree, h=attr(species_tree, "height"))
 colnames(vectors) <- c("CF\nsplit", "DF1\nsplit", "DF2\nsplit",
 	"CF\nquartet", "DF1\nquartet", "DF2\nquartet",
 	"decisive", "branch\nlength")
+suppressWarnings(pairs(vectors,
+	log="xy", # omits zeros
+	upper.panel=function(x, y, ...) {
+		points(x, y, ...)
+		abline(a=0, b=1)
+	},
+	lower.panel=function(x, y, ...) {
+		r <- cor(x, y, "pairwise.complete.obs")
+		usr <- par("usr")
+		text(10^mean(usr[1:2]),
+			10^mean(usr[3:4]),
+			paste("corr =", round(r, 3), sep="\n"))
+	}))
+@
+
+\begin{centerfig}
+<<expr27-plot,eval=TRUE,echo=FALSE,fig=TRUE,include=TRUE,height=6,width=6,results=hide>>=
 suppressWarnings(pairs(vectors,
 	log="xy", # omits zeros
 	upper.panel=function(x, y, ...) {

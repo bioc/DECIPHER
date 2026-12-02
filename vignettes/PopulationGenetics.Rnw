@@ -59,36 +59,39 @@ options(width=80)
 \section{Introduction}
 %------------------------------------------------------------
 
-\begin{wrapfigure}{r}{0.4\textwidth}
-\includegraphics[width=0.4\textwidth]{EvolutionaryRates}
+\begin{wrapfigure}{r}{0.6\textwidth}
+\centering
+\includegraphics[width=0.45\textwidth]{EvolutionaryRates}
 \caption{\label{f1} A comparison of estimated evolutionary rates for different classes of nucleotide sites based on the divergence of $\beta$-globin gene (HBB) sequences between humans and other primates.  The $\beta$-globin pseudogene (HBBP1) is included as a reference of neutral evolution.  Although there is considerable variation across organisms on this example from a single gene, third codon positions tend to evolve at high rates comparable to the neutral reference and much faster than the other codon positions.}
 \end{wrapfigure}
 
 Population genetics provides the theoretical foundation for the study of evolutionary processes.  At the core of modern population genetics is the neutral mutation hypothesis, which challenged prior notions that most molecular variation was the result of classical Darwinian selection \cite{Kimura:1968}.  Neutral theory now provides a null model for many evolutionary investigations.  By the late 20th century, there was sufficient data to make it clear that evolution was a balance between the processes of drift and selection that depended on the effective population size.  This balance manifests in stark patterns of rate variation across different subsets of nucleotide sites in the genome (Fig. \ref{f1}).
 
-There are many different population genetics methods available, and it is often unclear which to use for a given purpose or dataset.  This vignette showcases a select subset of methods that extract particularly useful information from sequence alignments.  The purpose of this vignette is to illustrate how to apply and interpret these powerful population genetics functions.  All of the \Rpackage{DECIPHER} functions for population genetics are named starting with ``\textit{Infer}'' followed by the objective of their inference, because each function uses the first principles of population genetics to infer estimates of fundamental variables about a population.
+There are many different population genetics methods available, and it is often unclear which to use for a given purpose or dataset.  This vignette showcases a select subset of methods that extract particularly useful information from sequence alignments or phylogenetic trees.  The purpose of this vignette is to illustrate how to apply and interpret these powerful population genetics functions.  All of the \Rpackage{DECIPHER} functions for population genetics are named starting with ``\textit{Infer}'' followed by the objective of their inference, because each function uses the first principles of population genetics to infer estimates of fundamental variables about a population.
 
 \begin{wrapfigure}{r}{0.6\textwidth}
 \includegraphics[width=0.6\textwidth]{PopGenRegimes}
-\caption{\label{f2} Population genetics functions are intended to be applied to sequences sampled from a population.  In this regime, nucleotide differences have accumulated but the number of changes per site is far less than saturation (red).  The \Rfunction{InferDemography} and \Rfunction{InferRecombination} functions require little nucleotide diversity within the population, but the \Rfunction{InferSelection} function requires sufficient variation for there to also possibly be changes to the corresponding protein sequence.}
+\caption{\label{f2} Population genetics functions are intended to be applied to samples from a single population.  In this regime, nucleotide differences have accumulated but the number of changes per site is far less than saturation (red).  The \Rfunction{InferDemography} and \Rfunction{InferRecombination} functions require little nucleotide diversity within the population, but the \Rfunction{InferSelection} function requires sufficient variation for there to also possibly be changes to the corresponding protein sequence.  The \Rfunction{InferClades} is applicable over the widest range of scales.}
 \end{wrapfigure}
 
-Many assumptions underly population genetics functions, and those assumptions are thoroughly advertised on the help page for each function used here.  An assumption made by all methods is that some sites evolve neutrally, including the third position of codons.  This assumption is almost certainly violated in some cases \cite{Shen:2024}.  However, using pseudogenes as a likely-neutral reference \cite{Douglas:2024}, it is apparent the third position in codons is generally under far less selection pressure than the other two codon positions (Fig. \ref{f1}).  Therefore, we will treat the third codon position as neutral throughout the examples below.  This approximation has been exploited by population genetics approaches for many decades.
+Many assumptions underly population genetics functions, and those assumptions are thoroughly advertised on the help page for each function used here.  An assumption made by most methods is that some sites evolve neutrally, including the third position of codons.  This assumption is almost certainly violated in some cases \cite{Shen:2024}.  However, using pseudogenes as a likely-neutral reference \cite{Douglas:2024}, it is apparent the third position in codons is generally under far less selection pressure than the other two codon positions (Fig. \ref{f1}).  Therefore, we will treat the third codon position as neutral throughout the examples below.  This approximation has been exploited by population genetics approaches for many decades.
 
-As the name implies, population genetics is applied to samples from populations.  It is crucial to apply the functions in their applicable regime (Fig. \ref{f2}).  All of \Rpackage{DECIPHER}'s population genetics functions are designed to be used on samples of sequences taken from within a species, not between different species.  The \Rfunction{InferDemography} function infers population size changes from a large amount of sequence data with relatively few polymorphisms.  The \Rfunction{InferRecombination} function needs slightly more polymorphisms, such that some are located nearby each other on the sequence.  In contrast, the \Rfunction{InferSelection} function can handle amino acid changes, which requires an even greater degree of polymorphism.
+As the name implies, population genetics is applied to samples from populations.  It is crucial to apply the functions in their applicable regime (Fig. \ref{f2}).  All of \Rpackage{DECIPHER}'s population genetics functions are designed to be used on samples taken from within a species, not between different species.  The \Rfunction{InferDemography} function infers population size changes from a large amount of sequence data with relatively few polymorphisms.  The \Rfunction{InferRecombination} function needs slightly more polymorphisms, such that some are located nearby each other on the sequence.  In contrast, the \Rfunction{InferSelection} function can handle amino acid changes, which requires an even greater degree of polymorphism.  The \Rfunction{InferClades} function is applicable at all these scales.
 
-All three population genetics functions in \Rpackage{DECIPHER} take multiple sequence alignments as input and return a vector of numbers.  They differ in the patterns of polymorphism used for inference.  The intended use of each function is summarized in the table below.  Although these functions are new implementations, please cite the relevant method's original publication when reporting results.  A typical use case would be to run the function(s) on a set of different gene alignments and then aggregate or compare the results.  Statistical significance for a single input can be obtained by bootstrapping the input sequences.  For simplicity, this vignette provides an example analysis of a single alignment, which could be modified to loop through multiple different alignments.
+The population genetics functions in \Rpackage{DECIPHER} differ in the patterns of polymorphism used for inference.  The intended use of each function is summarized in the table below.  Although these functions all use new implementations, please cite the relevant method's original publication when reporting results.  A typical use case would be to run the function(s) on a set of different samples and then aggregate or compare the results.  Statistical significance for a single input can be obtained by bootstrapping or jackknife.  For simplicity, this vignette provides an example analysis of a single alignment or tree, which could be modified to loop through multiple different alignments or trees.
 
 \begin{center}
 \begin{tabular}{||c|c|c|c||}
  \hline
  Function & Input(s) & Output(s) & Reference \\ [0.5ex]
  \hline\hline
+ \Rfunction{InferClades} & Time calibrated tree & Shifts demarcating clades on tree & \cite{Volz:2026} \\
+ \hline
  \Rfunction{InferDemography} & DNA alignment or site frequencies & Timeline of population size changes & \cite{Lynch:2020} \\
  \hline
  \Rfunction{InferRecombination} & DNA alignments of 2+ sequences & Recombination parameters & \cite{Lin:2019} \\
  \hline
- \Rfunction{InferSelection} & DNA alignment of coding sequences & $\omega$ per codon or region & \cite{Wilson:2020} \\
+ \Rfunction{InferSelection} & DNA alignment of coding sequences & $\omega$ (dN/dS) per codon or region & \cite{Wilson:2020} \\
  \hline
 \end{tabular}
 \end{center}
@@ -121,7 +124,7 @@ Once \Rpackage{DECIPHER} is installed, the code in this tutorial can be obtained
 
 \setlength{\parindent}{1cm}
 
-For simplicity, all of the examples below will use the same sequences.  Protein coding sequences are required for inferring selection, but demographic and recombination inference can use any aligned nucleotide sequences.  In this vignette, we will load a set of 50S ribosomal protein L2 gene sequences.
+For simplicity, the first examples below will use the same sequences.  Protein coding sequences are required for inferring selection, but demographic and recombination inference can use any aligned nucleotide sequences.  In this vignette, we will load a set of 50S ribosomal protein L2 gene sequences.
 
 <<expr1,eval=TRUE>>=
 # specify the path to your file of sequences:
@@ -203,7 +206,7 @@ The function provides maximum likelihood estimates of the transition/transversio
 
 \begin{wrapfigure}{r}{0.5\textwidth}
 \includegraphics[width=0.5\textwidth]{SelectionPower}
-\caption{\label{f5} Statistical power of \code{InferSelection} for detecting different degrees of selection based on the total number of codons per window (i.e., number of codon sites times the number of sequences).  Detecting positive selection (red) requires more codons than detecting negative selection (blue).  Each point represents the average result of 1000 codon simulations under a coalescent process.}
+\caption{\label{f5} Statistical power of \code{InferSelection} for detecting different degrees of selection is based on the total number of codons per window (i.e., number of codon sites times the number of sequences).  Detecting positive selection (red) requires more codons than detecting negative selection (blue).  Each point represents the average result of 1,000 codon simulations under a coalescent process.}
 \end{wrapfigure}
 
 Simulations of codon evolution under the coalescent process with different values of $\omega$ provide a means of answering this question.  Figure \ref{f5} shows the statistical power of detecting selection ($\omega \neq 1$) for increasingly larger numbers of codons per window at a significance level of \code{0.05}.  It is apparent that detecting negative selection ($\omega < 1$) takes fewer codons than detecting positive selection ($\omega > 1$), and more extreme values of $\omega$ improve detection power.  Detecting positive selection requires about \code{200} or more sampled codons per window.  Therefore, for the \code{75} example sequences used here, it would make sense to specify a \Rfunarg{windowSize} of at least \code{3} (i.e., $\left \lceil{200/75}\right \rceil$), as shown in the example below (Fig. \ref{f6}).
@@ -224,6 +227,158 @@ mean(z[startsWith(names(z), "omega")] < 1/2 &
 \end{centerfig}
 
 Changing the \code{windowSize} to \code{1} would cause \Rfunction{InferSelection} to estimate $\omega$ for every codon site in the alignment.  Statistically significant sites (or regions) with values of $\omega$ significantly above \code{1} are possibly of biological interest, as these represent where the protein is evolving under positive selection.  It is particularly informative to apply this analysis to many different genes from the same population and rank the genes by the fraction (or number) of significantly positively selected codons.
+
+\clearpage
+
+%------------------------------------------------------------
+\section{Inferring Clades}
+%------------------------------------------------------------
+
+The \Rfunction{InferClades} function fits a model of coalescent propensity to a time calibrated phylogeny \cite{Volz:2026}.  Under the neutral coalescent, all branches of a tree are equally likely to merge with another branch, and deviations from neutrality provide evidence for population structure, biased sampling, or natural selection.  Therefore, shifts in coalescent propensity may demarcate the evolution of new clades on the phylogenetic tree and correspond to genetic or phenotypic changes of interest.  Rather than taking in a sequence alignment, \Rfunction{InferClades} accepts a time tree as input, which can be constructed from a phylogenetic tree with known tip (leaf) dates using the \Rfunction{DateTree} function.  This example will begin from a phylogenetic tree built from SARS-CoV-2 genomes with known sampling dates.
+
+<<expr7,eval=TRUE>>=
+# construct the input timetree
+fpath <- system.file("extdata", "SARS-CoV-2.newick.gz", package="DECIPHER")
+tree <- ReadDendrogram(fpath)
+# parse sampling dates from labels
+labs <- labels(tree)
+labs <- setNames(strsplit(labs, " "), labs)
+times <- sapply(labs, `[`, 3)
+labs <- sapply(labs, `[`, 2)
+times <- as.Date(times)
+times <- times - as.Date("2020-01-01")
+times <- setNames(as.numeric(times), names(times))
+times <- 2020 + times/365
+head(times) # sampling year
+# time calibrate the phylogeny
+timetree <- DateTree(tree, times)
+@
+
+The \Rfunction{InferClades} function fits a model of shifting coalescent propensity to the time tree and annotates branches with the attributes ``shift'' and ``logodds''.  When shifts occur at a node, they represent changes in coalescent propensity along the preceding branch.  Values above zero denote increased coalescent propensity and vice versa for negative values.  Coalescent propensities are relative to the other lineages present at a given time.  To facilitate interpretation, a log-odds value is provided for every branch, which represents the chance that a lineage coalesces relative to the other branches that exist at the same time.
+
+Fitting the phylodynamics model simply requires giving a dated tree to \Rfunction{InferClades}.  The resulting ``shift'' attributes demarcate the origin of inferred clades undergoing expansion (positive shift) or contraction (negative shift) in their relative frequencies.  It is possible to color each branch by its corresponding clade by incrementing a clade number at each new shift and propagating it to child branches.  This makes it easy to color branches by their corresponding clade numbers.
+
+Since this the leaves of this tree correspond to SARS-CoV-2 genomes, it is useful to display the corresponding Nextstrain clade assignments below each leaf \cite{Aksamentov:2021}.  There are far more NextStrain clades than there are inferred clades (Fig. \ref{f7}).  Nevertheless, some of the inferred clades display a close correspondence with Nextstrain clades, reinforcing the utility of automatic clade assignment.
+
+<<expr8,eval=TRUE,echo=TRUE,fig=FALSE,include=FALSE,height=6,width=6>>=
+# infer clades on the timetree
+output <- InferClades(timetree)
+
+# color branches by inferred lineage
+palette("Set 3")
+timeRange <- rev(range(attr(output, "height"),
+	rapply(output, attr, which="height")))
+.colorClades <- function(x, num) {
+	count <<- count + 1
+	if (!is.null(attr(x, "shift")))
+		num <- clade <<- clade + 1
+	attr(x, "edgetext") <- NULL
+	attr(x, "edgePar") <- list(col=num)
+	if (!is.leaf(x))
+		x[] <- lapply(x, .colorClades, num)
+	x
+}
+count <- 0
+clade <- 0
+cladeTree <- .colorClades(output)
+plot(cladeTree, # separated colors are clades
+	leaflab="none",
+	ylim=timeRange)
+count # total number of nodes
+clade # total number of clades
+
+# show Nextstrain clades below
+palette("Polychrome 36")
+text(seq_along(labs),
+	timeRange[1] - 0.05*diff(timeRange),
+	"|", # place a colored vertical bar
+	col=match(labs, labs),
+	xpd=NA)
+@
+
+\begin{centerfig}
+<<expr8-plot,eval=TRUE,echo=FALSE,fig=TRUE,include=TRUE,height=6,width=6,results=hide>>=
+plot(cladeTree, # separated colors are clades
+	leaflab="none",
+	ylim=timeRange)
+palette("Polychrome 36")
+text(seq_along(labs),
+	timeRange[1] - 0.05*diff(timeRange),
+	"|", # place a colored vertical bar
+	col=match(labs, labs),
+	xpd=NA)
+@
+\caption{\label{f7} Inferred clade assignments shown by the color of each branch on the tree.  The corresponding Nextstrain clades are given below each leaf (using a different color palette).}
+\end{centerfig}
+
+\clearpage
+
+Now it is possible to show the relative proportion of each lineage as a Muller plot.  This entails recording the number of active lineages assigned to each clade at every time point and then fitting a multinomial logistic model \cite{Lefrancq:2025}.  This approach provides relative growth rates under the assumptions of uniform sampling and no population structure.
+
+<<expr9,eval=TRUE,echo=TRUE,fig=FALSE,include=FALSE,height=6,width=6>>=
+# record clade frequencies over time
+.recordClades <- function(x, num) {
+	index <- count <<- count + 1
+	if (!is.null(attr(x, "shift")))
+		num <- clade <<- clade + 1
+	time[count] <<- attr(x, "height")
+	active[count, num] <<- -1
+	if (!is.leaf(x))
+		for (i in seq_along(x)) {
+			val <- .recordClades(x[[i]], num)
+			active[index, val] <<- active[index, val] + 1
+		}
+	num
+}
+time <- numeric(count) # node times
+active <- matrix(0, count, clade) # active branches per clade
+count <- 0
+clade <- 0
+.recordClades(output)
+active[1] <- active[1] + 1 # include root
+o <- order(time)[-length(time)]
+active <- apply(active[o,], 2, cumsum)
+time <- time[o]
+
+# fit a multinomial logistic model
+X <- cbind(1, scale(time))
+softmax <- function(B, X) {
+	E <- exp(X %*% cbind(0, B))
+	E/rowSums(E)
+}
+fit <- optim(rep(0, 2*(clade - 1)),
+	function(params) {
+		probs <- softmax(matrix(params, 2), X)
+		-sum(active*log(pmax(probs, 1e-8))) # -lnL
+	},
+	method="BFGS")
+B <- matrix(fit$par, 2, dimnames=list(c("Intercept", "Slope"), NULL))
+grid <- seq(min(time), max(time), length.out=200)
+probs <- softmax(B, cbind(1, (grid - mean(time))/sd(time)))
+CDF <- cbind(0, t(apply(probs, 1, cumsum)))
+palette("Set 3") # use same palette as the tree
+plot(NA, xlim=range(grid), ylim=c(0, 1),
+	xlab="Year", ylab="Proportion", main="Muller plot")
+for (k in seq_len(clade))
+	polygon(c(grid, rev(grid)),
+		c(CDF[, k], rev(CDF[, k + 1])),
+		col=k, border = "white")
+B["Slope",]/sd(time) # fitted growth rates per clade
+@
+
+\begin{centerfig}
+<<expr9-plot,eval=TRUE,echo=FALSE,fig=TRUE,include=TRUE,height=6,width=6,results=hide>>=
+plot(NA, xlim=range(grid), ylim=c(0, 1),
+	xlab="Year", ylab="Proportion", main="Muller plot")
+for (k in seq_len(clade))
+	polygon(c(grid, rev(grid)),
+		c(CDF[, k], rev(CDF[, k + 1])),
+		col=k, border = "white")
+@
+\caption{\label{f8} Muller plot showing the relative abundances of inferred SARS-CoV-2 clades over time.}
+\end{centerfig}
+
+The fitted growth rates represent the per year change in log-odds of observing a lineage compared to the reference, in this case the ancestral strain of SARS-CoV-2.  There are a lot of assumptions underlying this modeling approach, such as independence among alternative lineages.  Nevertheless, the Muller plot offers a first approximation of clade dynamics for co-circulating pathogens (Fig. \ref{f8}).  Clades undergoing positive shifts in coalescent propensity might be worthwhile investigating as future vaccine strains or looking into the genetic changes that occurred when they first arose.
 
 \clearpage
 
@@ -268,6 +423,21 @@ toLatex(sessionInfo(), locale=FALSE)
 {Wilson, D.} \& {CRyPTIC Consortium}
 \newblock GenomegaMap: within-species genome-wide dN/dS estimation from over 10,000 genomes.
 \newblock {\em Molecular Biology and Evolution}, 37(8), 2450-2460. doi:10.1093/molbev/msaa069, 2020.
+
+\bibitem{Volz:2026}
+{Volz, E.} \& {Didelot, X.}
+\newblock Quantifying the predictability of evolution by analysis of coalescent rate variation.
+\newblock {\em Molecular Biology and Evolution}, 43, 1-13. doi:10.1093/molbev/msag195, 2026.
+
+\bibitem{Aksamentov:2021}
+{Aksamentov, I.}, {Roemer, C.}, {Hodcroft, E.}, \& {Neher, R.}
+\newblock Nextclade: clade assignment, mutation calling and quality control for viral genomes.
+\newblock {\em Journal of Open Source Science}, 6(67), 3773. doi:10.21105/joss.03773, 2021.
+
+\bibitem{Lefrancq:2025}
+{Lefrancq, N.}, {Duret, L.}, {Bouchez, V.}, {Brisse, S.}, {Parkhill, J.}, \& {Salje, H.}
+\newblock Learning the fitness dynamics of pathogens from phylogenies.
+\newblock {\em Nature Communications}, 637, 683-690. doi:10.1038/s41586-024-08309-9, 2025.
 
 \end{thebibliography}
 

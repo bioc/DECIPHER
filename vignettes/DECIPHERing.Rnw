@@ -70,7 +70,7 @@ options(width=80)
 \item Oligo design: test oligos in silico, or create new primer and probe sequences optimized for a variety of objectives.
 \item Manipulate sequences: trim low quality regions, correct frameshifts, reorient nucleotides, determine consensus, or digest with restriction enzymes.
 \item Analyze sequences: find chimeras, classify into a taxonomy of organisms or functions, detect repeats, predict secondary structure, create phylogenetic trees, and reconstruct ancestral states.
-\item Population genetics: infer demography, infer recombination, and infer selection.
+\item Population genetics: infer clades, infer demography, infer recombination, and infer selection.
 \item Gene finding: predict coding and non-coding genes in a genome, extract them from the genome, and export them to a file.
 \end{itemize}
 \Rpackage{DECIPHER} is available under the terms of the \underline{\href{http://www.gnu.org/copyleft/gpl.html}{GNU Public License version 3}}.
@@ -158,7 +158,7 @@ Note that this automatic installation method does not enable multi-threading on 
 > install.packages("RSQLite")
 \end{Sinput}
 \end{Schunk}
-\item Download \Rpackage{DECIPHER} from \underline{\url{http://DECIPHER.codes}} or \underline{\url{https://doi.org/doi:10.18129/B9.bioc.DECIPHER}{Bioconductor}}.
+\item Download \Rpackage{DECIPHER} from \underline{\url{http://DECIPHER.codes}} or \href{https://doi.org/doi:10.18129/B9.bioc.DECIPHER}{Bioconductor}.
 \end{enumerate}
 
 \subsubsection{macOS}
@@ -242,11 +242,12 @@ Once \Rpackage{DECIPHER} is installed, a list of package vignettes (tutorials) c
 \section{Functionality}
 %------------------------------------------------------------
 
-The \Rpackage{DECIPHER} package contains many different functions.  Figure \ref{f1} shows the relationships among functions based on how often they co-occur in the same \R{} script.  Functions listed in the same color appear together in one of the package vignettes.  Table \ref{t1} shows the timeline of publications associated with the flagship functions within \Rpackage{DECIPHER}.
+The \Rpackage{DECIPHER} package contains many different functions.  Figure \ref{f1} shows the relationships among functions based on how often they co-occur in the same \R{} script.  Table \ref{t1} shows the timeline of publications associated with the flagship functions within \Rpackage{DECIPHER}.
 
-\begin{wrapfigure}{r}{1\textwidth}
-\includegraphics[width=1\textwidth]{FunctionalRelationships}
-\caption{\label{f1} Depiction of relationships among all functions in the package.  Those near the center of tree are less related to any other function in particular, while the functions further from the center along the same branch are more related to each other.}
+\begin{wrapfigure}{r}{0.75\textheight}
+\centering
+\includegraphics[width=0.75\textheight]{FunctionalRelationships}
+\caption{\label{f1} Depiction of relationships among all functions in the package.  Functions listed in the same color appear together in one of the package vignettes.}
 \end{wrapfigure}
 
 \clearpage

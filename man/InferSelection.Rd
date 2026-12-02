@@ -72,7 +72,7 @@ Wilson, D. & CRyPTIC Consortium. (2020) GenomegaMap: Within-Species Genome-Wide 
 Erik Wright \email{Erik.Wright@bcm.edu}
 }
 \seealso{
-\code{\link{InferDemography}}, \code{\link{InferRecombination}}
+\code{\link{InferClades}}, \code{\link{InferDemography}}, \code{\link{InferRecombination}}
 
 Run \code{vignette("PopulationGenetics", package = "DECIPHER")} to see a related vignette.
 }

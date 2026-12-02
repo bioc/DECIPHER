@@ -174,6 +174,8 @@ static const R_CallMethodDef callMethods[] = { // method call, pointer, num args
 	{"mergePairs", (DL_FUNC) &mergePairs, 12},
 	{"conditionalProbs", (DL_FUNC) &conditionalProbs, 4},
 	{"applyFreqs", (DL_FUNC) &applyFreqs, 2},
+	{"SCD", (DL_FUNC) &SCD, 8},
+	{"coalescentOdds", (DL_FUNC) &coalescentOdds, 6},
 	{NULL, NULL, 0}
 };
 

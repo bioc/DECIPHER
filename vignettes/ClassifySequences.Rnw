@@ -523,7 +523,7 @@ writeLines(taxid,
 \section{Annotating Protein Sequences}
 %------------------------------------------------------------
 
-The \emph{IDTAXA} algorithm can also be used to classify amino acid sequences into a taxonomy of genes, functions, or organisms. As an example, we can train the classifier on the set of named genes from the phylum Planctobacteria. Sets such as this can be constructed from various databases, including \underline{\url{https://www.uniprot.org/uniprot/?query=reviewed}{SwissProt}}. The example training sequences can be loaded with:
+The \emph{IDTAXA} algorithm can also be used to classify amino acid sequences into a taxonomy of genes, functions, or organisms. As an example, we can train the classifier on the set of named genes from the phylum Planctobacteria. Sets such as this can be constructed from various databases, including \href{https://www.uniprot.org/uniprot/?query=reviewed}{SwissProt}. The example training sequences can be loaded with:
 
 <<expr24,eval=TRUE>>=
 fas <- system.file("extdata",

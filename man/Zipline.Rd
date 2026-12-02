@@ -73,6 +73,8 @@ Erik Wright \email{Erik.Wright@bcm.edu}
 }
 \seealso{
 \code{\link{Cophenetic}}, \code{\link{ReadDendrogram}}, \code{\link{Treeline}}, \code{\link{WriteDendrogram}}
+
+Run \code{vignette("GrowingTrees", package = "DECIPHER")} to see a related vignette.
 }
 \examples{
 # import a set of single-copy gene trees from plant genomes

@@ -29,7 +29,7 @@ A numeric giving the mutation rate per site per generation, which linearly affec
 An integer providing the ploidy (e.g., \code{1} for haploid or \code{2} for diploid organisms).
 }
   \item{informationCriterion}{
-Character string specifying which information criterion (i.e., \code{"AIC"} or \code{"BIC"}) to use in determining the number of time intervals, or an integer specifying the number of intervals in the output.
+Character string specifying which information criterion (i.e., \code{"AIC"} or \code{"BIC"}) to use in determining the number of time intervals, or an integer specifying the number of intervals to fit.
 }
   \item{showPlot}{
 Logical specifying whether to show the fitted site frequency spectrum and inferred changes in effective population size (i.e., stairway plot).
@@ -72,7 +72,7 @@ Lynch, M., et al. (2020). Inference of Historical Population-Size Changes with A
 Erik Wright \email{Erik.Wright@bcm.edu}
 }
 \seealso{
-\code{\link{InferRecombination}}, \code{\link{InferSelection}}
+\code{\link{InferClades}}, \code{\link{InferRecombination}}, \code{\link{InferSelection}}
 
 Run \code{vignette("PopulationGenetics", package = "DECIPHER")} to see a related vignette.
 }

@@ -81,7 +81,7 @@ Steinberg, A., et al. (2023). Correlated substitutions reveal SARS-like coronavi
 Erik Wright \email{Erik.Wright@bcm.edu}
 }
 \seealso{
-\code{\link{InferDemography}}, \code{\link{InferSelection}}
+\code{\link{InferClades}}, \code{\link{InferDemography}}, \code{\link{InferSelection}}
 
 Run \code{vignette("PopulationGenetics", package = "DECIPHER")} to see a related vignette.
 }

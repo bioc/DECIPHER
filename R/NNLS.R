@@ -5,7 +5,7 @@ NNLS <- function(A,
 	verbose=TRUE) {
 	
 	# error checking:
-	if (length(A) != 4)
+	if (length(A) != 4L)
 		stop("A must have four components: A$i, A$j, A$x, and A$dimnames.")
 	if (!is.integer(A$i))
 		stop("Rows (i) must be a vector of integers.")
@@ -17,16 +17,16 @@ NNLS <- function(A,
 		stop("The length of columns (j) and rows (i) must be equal.")
 	if (length(A$i) != length(A$x))
 		stop("The length of rows (i) and values (x) must be equal.")
-	if (max(A$j) > length(A$dimnames[[2]]))
+	if (max(A$j) > length(A$dimnames[[2L]]))
 		stop("More columns than column names.")
-	if (max(A$i) > length(A$dimnames[[1]]))
+	if (max(A$i) > length(A$dimnames[[1L]]))
 		stop("More rows than row names.")
 	if (!is.numeric(b))
 		stop("b must be a numeric vector or matrix.")
-	if (!((length(b) %% length(A$dimnames[[1]])) == 0))
+	if (!((length(b) %% length(A$dimnames[[1L]])) == 0L))
 		stop("The length of b must be a multiple of the number of rows in A.")
 	if (is(b, "matrix")) {
-		if (nrow(b) != length(A$dimnames[[1]]))
+		if (nrow(b) != length(A$dimnames[[1L]]))
 			stop("The number of rows in b must equal the number of rows in A.")
 	} else {
 		b <- matrix(b, ncol=ncol(x))
@@ -61,8 +61,8 @@ NNLS <- function(A,
 		A$i[o],
 		A$j[o],
 		A$x[o],
-		length(A$dimnames[[1]]),
-		length(A$dimnames[[2]]),
+		length(A$dimnames[[1L]]),
+		length(A$dimnames[[2L]]),
 		b,
 		precision,
 		verbose,
@@ -74,14 +74,14 @@ NNLS <- function(A,
 		A$i,
 		A$j,
 		A$x,
-		length(A$dimnames[[1]]),
-		length(A$dimnames[[2]]),
+		length(A$dimnames[[1L]]),
+		length(A$dimnames[[2L]]),
 		x,
 		PACKAGE="DECIPHER")
 	
-	rownames(x) <- A$dimnames[[2]]
+	rownames(x) <- A$dimnames[[2L]]
 	colnames(x) <- colnames(b)
-	rownames(res) <- A$dimnames[[1]]
+	rownames(res) <- A$dimnames[[1L]]
 	
 	if (verbose) {
 		close(pBar)

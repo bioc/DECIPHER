@@ -197,3 +197,70 @@ SEXP sparseMult(SEXP row, SEXP col, SEXP value, SEXP nrows, SEXP ncols, SEXP b)
 	
 	return ans;
 }
+
+//ans_start <- .Call("SCD", W, U, V, N, K, maxIterations, precision, processors, PACKAGE="DECIPHER")
+SEXP SCD(SEXP X, SEXP U, SEXP V, SEXP nrows, SEXP ncols, SEXP maxIterations, SEXP precision, SEXP nThreads)
+{
+	if (MAYBE_SHARED(X))
+		error(".Call function 'SCD' called in incorrect context.");
+	if (MAYBE_SHARED(U))
+		error(".Call function 'SCD' called in incorrect context.");
+	
+	int i, j, k, it;
+	double *x = REAL(X); // matrix [N x M]
+	double *u = REAL(U); // matrix [M x N]
+	double *v = REAL(V); // matrix [M x M]
+	int N = asInteger(nrows);
+	int M = asInteger(ncols);
+	int maxIt = asInteger(maxIterations);
+	double epsilon = asReal(precision);
+	int nthreads = asInteger(nThreads);
+	
+	// perform sequential coordinate-wise descent (SCD)
+	for (it = 0; it < maxIt; it++) {
+		int done = 1;
+		for (k = 0; k < M; k++) {
+			double Vdiag = v[k + k*M]; // V[k, k]
+			if (Vdiag > 0) {
+				#ifdef _OPENMP
+				#pragma omp parallel for private(i,j) num_threads(nthreads)
+				#endif
+				for (j = 0; j < N; j++) {
+					double delta = x[j + k*N]; // X[j, k]
+					x[j + k*N] -= u[k + j*M]/Vdiag; // X[j, k] - U[k, j]/Vdiag
+					if (x[j + k*N] < 0)
+						x[j + k*N] = 0;
+					delta = x[j + k*N] - delta;
+					if (delta != 0) {
+						if (fabs(delta) > epsilon)
+							#ifdef _OPENMP
+							#pragma omp atomic write
+							#endif
+							done = 0;
+						for (i = 0; i < M; i++)
+							u[i + j*M] += delta*v[i + k*M]; // U[, j] + delta*V[, k]
+					}
+				}
+			} else {
+				#ifdef _OPENMP
+				#pragma omp parallel for private(i,j) num_threads(nthreads)
+				#endif
+				for (j = 0; j < N; j++) {
+					double delta = -1*x[j + k*N]; // -X[j, k]
+					if (delta != 0) {
+						x[j + k*N] = 0;
+						if (fabs(delta) > epsilon)
+							done = 0;
+						for (i = 0; i < M; i++)
+							u[i + j*M] += delta*v[i + k*M]; // U[, j] + delta*V[, k]
+					}
+				}
+			}
+		}
+		if (done)
+			break;
+		R_CheckUserInterrupt();
+	}
+	
+	return R_NilValue;
+}

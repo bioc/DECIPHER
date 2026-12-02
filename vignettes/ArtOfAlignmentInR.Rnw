@@ -387,23 +387,24 @@ DNA_staggered <- StaggerAlignment(DNA)
 
 The functions described so far have all required collinear sequences as input.  This requirement is frequently broken by genomes, which may include many sequence rearrangements such as inversion, duplication, and reordering.  \Rfunction{FindSynteny} will find homologous regions between pairs of genomes, which can then be aligned using \Rfunction{AlignSynteny}.  A database of sequences identified by their genome name is used as input to both functions.  This enables the alignment of genomes that are composed of many contigs, so long as they all share the same \code{identifier} in the database.  The example below uses a database containing five \emph{Influenza virus A} genomes, which are each composed of eight separate segments.
 
-<<expr12,eval=FALSE,echo=TRUE>>=
-db <- system.file("extdata", "Influenza.sqlite", package="DECIPHER")
-synteny <- FindSynteny(db, verbose=FALSE)
-synteny # an object of class `Synteny`
-InfluenzaA <- AlignSynteny(synteny, db, verbose=FALSE)
-unlist(InfluenzaA[[1]])
+<<expr12,eval=TRUE,echo=TRUE>>=
+if (require(RSQLite)) {
+	db <- system.file("extdata", "Influenza.sqlite", package="DECIPHER")
+	synteny <- FindSynteny(db, verbose=FALSE)
+	synteny # an object of class `Synteny`
+	InfluenzaA <- AlignSynteny(synteny, db, verbose=FALSE)
+	unlist(InfluenzaA[[1]])
+}
 @
 
 The output is a list, with each list component containing a \code{DNAStringSetList} of pairwise alignments between two genomes.  Names of the output correspond to their sequence's \code{identifier} in the database, and the index of the syntenic block.
 
-\clearpage
-
 It is also possible to display the blocks of synteny between all pairs of genomes.  Figure \ref{f8} shows the different genome segments (i.e., sequences) separated by thin horizontal and vertical lines.  The syntenic blocks are diagonal lines that are composed of many homologous ``hits'' between the genomes.
 
 \begin{centerfig}
-<<expr13,eval=FALSE,echo=TRUE,fig=TRUE,include=TRUE,height=8.5,width=8.5>>=
-pairs(synteny, boxBlocks=TRUE) # scatterplot matrix
+<<expr13,eval=TRUE,echo=TRUE,fig=TRUE,include=TRUE,height=6,width=6>>=
+if (require(RSQLite))
+	pairs(synteny, boxBlocks=TRUE) # scatterplot matrix
 @
 \caption{\label{f8} Dot plots showing the homologous regions among five \emph{Influenza virus A} genomes.}
 \end{centerfig}

@@ -60,6 +60,8 @@ InferDemography <- function(x,
 			stop("informationCriterion cannot be NA.")
 		if (informationCriterion < 1L)
 			stop("informationCriterion must be at least 1.")
+		if (informationCriterion != floor(informationCriterion))
+			stop("informationCriterion must be a whole number.")
 	}
 	if (!isTRUEorFALSE(showPlot))
 		stop("showPlot must be a logical.")
@@ -165,7 +167,7 @@ InferDemography <- function(x,
 	
 	best <- last <- suppressWarnings(.opt(Ns, Levels))
 	if (verbose)
-		cat("Intervals = 1: LnL =", .print(last$value))
+		cat("Intervals = 1: -ln(L) =", .print(-last$value))
 	
 	while (length(Levels) + 1L < informationCriterion) {
 		temp <- c(2L, Levels, n + 1L)
@@ -183,8 +185,8 @@ InferDemography <- function(x,
 		if (verbose && interactive())
 			cat("\nIntervals = ",
 				length(Levels) + 1L,
-				": LnL = ",
-				.print(best$value),
+				": -ln(L) = ",
+				.print(-best$value),
 				sep="")
 		
 		repeat { # optimize level bounds
@@ -205,8 +207,8 @@ InferDemography <- function(x,
 						if (verbose && interactive())
 							cat("\rIntervals = ",
 								length(Levels) + 1L,
-								": LnL = ",
-								.print(best$value),
+								": -ln(L) = ",
+								.print(-best$value),
 								" ",
 								sep="")
 					} else if (attempts >= MAX_ATTEMPTS) {
@@ -231,8 +233,8 @@ InferDemography <- function(x,
 							if (verbose && interactive())
 								cat("\rIntervals = ",
 									length(Levels) + 1L,
-									": LnL = ",
-									.print(best$value),
+									": -ln(L) = ",
+									.print(-best$value),
 									" ",
 									sep="")
 						} else if (attempts >= MAX_ATTEMPTS) {
@@ -248,8 +250,8 @@ InferDemography <- function(x,
 		if (verbose && !interactive())
 			cat("\nIntervals = ",
 				length(Levels) + 1L,
-				": LnL = ",
-				.print(best$value),
+				": -ln(L) = ",
+				.print(-best$value),
 				" ",
 				sep="")
 		

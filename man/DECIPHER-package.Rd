@@ -90,6 +90,7 @@ IdLengths                Determine the Number of Characters in Each Sequence
                          of Each Sequence
 IdTaxa                   Assign Sequences a Taxonomic Classification
 IndexSeqs                Build an inverted index
+InferClades              Infer Phylogenetic Clades Based on Coalescent Propensity
 InferDemography          Infer Demographic History from Allele Frequencies
 InferRecombination       Infer Recombination Parameters from Correlation Profiles
 InferSelection           Infer Codon Selection on Protein Coding Sequences
@@ -102,8 +103,8 @@ MeltDNA                  Simulate Melting of DNA
 MIQS                     MIQS Amino Acid Substitution Matrix
 MMLSUM                   MMLSUM Amino Acid Substitution Matrices
 MODELS                   Available Models of Sequence Evolution
-NNLS                     Sequential Coordinate-wise Algorithm for the
-                         Non-negative Least Squares Problem
+NNLS                     Sparse Non-negative Least Squares
+NNMF                     Sparse Non-negative Matrix Factorization
 NonCoding                NonCoding Models for Common Non-Coding RNA Families
 NonCoding-class          NonCoding Objects and Methods
 OrientNucleotides        Orient Nucleotide Sequences

@@ -125,6 +125,8 @@ SEXP NNLS(SEXP row, SEXP col, SEXP value, SEXP nrows, SEXP ncols, SEXP b, SEXP t
 
 SEXP sparseMult(SEXP row, SEXP col, SEXP value, SEXP nrows, SEXP ncols, SEXP b);
 
+SEXP SCD(SEXP X, SEXP U, SEXP V, SEXP nrows, SEXP ncols, SEXP maxIterations, SEXP precision, SEXP nThreads);
+
 // CalculateDeltaG.c
 
 SEXP calculateDeltaG(SEXP p, SEXP t, SEXP deltaGrules);
@@ -384,3 +386,5 @@ SEXP correlationProfile(SEXP x, SEXP readingFrame, SEXP maxN, SEXP verbose, SEXP
 SEXP conditionalProbs(SEXP V, SEXP D, SEXP S, SEXP M);
 
 SEXP applyFreqs(SEXP T, SEXP S);
+
+SEXP coalescentOdds(SEXP PSI, SEXP LKUP, SEXP PROBS, SEXP CHILDL, SEXP CHILDR, SEXP MINVAL);

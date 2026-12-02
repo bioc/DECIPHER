@@ -247,3 +247,90 @@ SEXP applyFreqs(SEXP T, SEXP S)
 	
 	return ans;
 }
+
+SEXP coalescentOdds(SEXP PSI, SEXP LKUP, SEXP PROBS, SEXP CHILDL, SEXP CHILDR, SEXP MINVAL)
+{
+	int i, psiL, psiR, psiP;
+	int A = 0; // number of active lineages
+	double r = 0, r2 = 0, S;
+	
+	double *psiInput = REAL(PSI); // Psi values for each cluster
+	int *lkup = INTEGER(LKUP); // per branch index values in psi
+	int probs = asInteger(PROBS); // logical whether to return likelihood (0) or logodds (1)
+	int *childL = INTEGER(CHILDL); // index of left child
+	int *childR = INTEGER(CHILDR); // index of right child
+	double minval = asReal(MINVAL); // smallest possible double
+	double logMinval = -log(minval);
+	
+	const int nodes = length(LKUP);
+	const int m = length(PSI);
+	
+	// initialize output
+	SEXP ans;
+	if (probs) { // return log(observed/expected)
+		PROTECT(ans = allocVector(REALSXP, nodes));
+	} else { // return negative log-likelihood
+		PROTECT(ans = allocVector(REALSXP, 1));
+	}
+	double *rans = REAL(ans);
+	rans[0] = 0;
+	
+	// initialize variable set max psi = 0 to prevent overflow
+	int maxval = 0;
+	for (i = 1; i < m; i++)
+		if (psiInput[i] > psiInput[maxval])
+			maxval = i;
+	double psiMax = psiInput[maxval];
+	double *psi = R_Calloc(m, double); // initialized to zero
+	double *expPsi = R_Calloc(m, double); // initialized to zero
+	double *expPsi2 = R_Calloc(m, double); // initialized to zero
+	for (i = 0; i < m; i++) {
+		psi[i] = psiInput[i] - psiMax;
+		expPsi[i] = exp(psi[i]);
+		expPsi2[i] = expPsi[i]*expPsi[i];
+	}
+	
+	for (i = nodes - 1; i >= 0; i--) {
+		if (childR[i] == 0) { // row is leaf
+			// activate leaf (childL)
+			psiL = lkup[i] - 1;
+			r += expPsi[psiL];
+			r2 += expPsi2[psiL];
+			A++; // add a child
+		} else { // row is merger
+			psiL = lkup[childL[i] - 1] - 1;
+			psiR = lkup[childR[i] - 1] - 1;
+			if (probs) { // ignore likelihood
+				rans[childL[i] - 1] = psi[psiL] - log(r) + log(A);
+				rans[childR[i] - 1] = psi[psiR] - log(r) + log(A);
+			} else if (A > 2) { // more than two active lineages
+				S = 0.5*(r*r - r2); // always >= 0
+				if (S < minval) { // underflow
+					S = logMinval;
+				} else {
+					S = log(S);
+				}
+				S = psi[psiL] + psi[psiR] - S;
+				if (S >= 0) { // underflow
+					rans[0] += logMinval;
+				} else {
+					rans[0] -= S;
+				}
+			} // else likelihood is unchanged
+			if (i > 0) { // not root
+				A--; // deactivate two children, add one parent
+				psiP = lkup[i] - 1;
+				r += expPsi[psiP] - expPsi[psiL] - expPsi[psiR];
+				r2 += expPsi2[psiP] - expPsi2[psiL] - expPsi2[psiR];
+			}
+		}
+	}
+	
+	R_Free(psi);
+	R_Free(expPsi);
+	R_Free(expPsi2);
+	
+	UNPROTECT(1);
+	
+	return ans;
+}
